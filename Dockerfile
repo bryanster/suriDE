@@ -1,34 +1,31 @@
 FROM python:3.11-slim AS builder
 
 ENV PIP_NO_CACHE_DIR=1 \
-    UV_INSTALL_DIR=/root/.local/bin \
-    PATH="${UV_INSTALL_DIR}:$PATH"
+    PYTHONDONTWRITEBYTECODE=1
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
-        curl \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-
 WORKDIR /app
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+RUN pip install --upgrade pip
 
 COPY pyproject.toml README.md ./
 COPY suride ./suride
 COPY main.py ./
 
-RUN python -m venv /opt/venv
-ENV VIRTUAL_ENV=/opt/venv
-ENV PATH="${VIRTUAL_ENV}/bin:$PATH"
-
-RUN uv pip install --upgrade pip \
-    && uv pip install .
+RUN pip install .
 
 
 FROM python:3.11-slim AS runtime
 
 ENV PIP_NO_CACHE_DIR=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:$PATH"
 
 RUN apt-get update \
