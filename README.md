@@ -14,7 +14,7 @@ A minimal Flask web application that lets you upload a PCAP capture and execute 
 ```bash
 uv venv
 source .venv/bin/activate
-uv pip install -e .
+uv sync
 ```
 
 ## Running the app
