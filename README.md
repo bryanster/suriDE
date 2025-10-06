@@ -25,9 +25,9 @@ Set `FLASK_DEBUG=1` to enable the development reloader, and use `FLASK_RUN_HOST`
 
 ## Docker
 
-Build the image and start the container (publishing port 5000 by default):
+Build the production image and start the container (publishing port 5000 by default). The image installs Suricata, runs the app with Gunicorn, and stores uploaded captures under `/data/library` (mounted as a volume for persistence):
 
 ```bash
 docker build -t suride .
-docker run --rm -p 5000:5000 suride
+docker run --rm -p 5000:5000 -v "$(pwd)/pcap-library:/data/library" suride
 ```

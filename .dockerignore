@@ -1,0 +1,13 @@
+.git
+.gitignore
+__pycache__/
+*.py[cod]
+*.log
+.env
+.venv
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+instance/
+uv.lock
