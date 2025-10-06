@@ -1,4 +1,4 @@
-FROM python:3.11-slim AS builder
+FROM python:3.13-slim AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PIP_NO_CACHE_DIR=1 \
@@ -24,7 +24,7 @@ COPY main.py ./
 RUN pip install --no-cache-dir .
 
 
-FROM python:3.11-slim AS runtime
+FROM python:3.13-slim AS runtime
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PIP_NO_CACHE_DIR=1 \
