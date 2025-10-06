@@ -2,77 +2,666 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Suricata Rule Runner</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Suricata Workbench</title>
     <style>
-      body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f5f5; }
-      main { max-width: 960px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); }
-      h1 { margin-top: 0; }
-      form section { margin-bottom: 1.5rem; }
-      textarea { width: 100%; min-height: 200px; font-family: monospace; }
-      input[type="file"] { display: block; margin-top: 0.5rem; }
-      .errors { color: #b00020; margin-bottom: 1rem; }
-      .errors li { margin-bottom: 0.25rem; }
-      .result-block { margin-top: 2rem; }
-      pre { background: #272822; color: #f8f8f2; padding: 1rem; overflow-x: auto; border-radius: 4px; }
-      button { padding: 0.6rem 1.2rem; font-size: 1rem; }
-      label { font-weight: 600; display: block; }
+      :root {
+        color-scheme: light;
+        --bg: #0f172a;
+        --bg-alt: #111c33;
+        --panel-bg: rgba(15, 23, 42, 0.82);
+        --panel-border: rgba(148, 163, 184, 0.18);
+        --panel-shadow: 0 22px 45px rgba(15, 23, 42, 0.35);
+        --text-primary: #e2e8f0;
+        --text-secondary: rgba(148, 163, 184, 0.9);
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.18);
+        --error: #f87171;
+        --success: #4ade80;
+        --warning: #facc15;
+        --code-bg: rgba(15, 23, 42, 0.9);
+        --tab-bg: rgba(15, 23, 42, 0.6);
+        font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 55%),
+          radial-gradient(circle at 20% 20%, rgba(129, 140, 248, 0.22), transparent 35%),
+          linear-gradient(180deg, #0f172a, #0b1120);
+        color: var(--text-primary);
+        padding: 0 1.5rem 3rem;
+      }
+
+      header.top-bar {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 3.5rem 0 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+
+      .brand span.logo-dot {
+        display: inline-flex;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.75), rgba(96, 165, 250, 0.45));
+        box-shadow: 0 10px 30px rgba(56, 189, 248, 0.4);
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      header.top-bar p {
+        margin: 0;
+        max-width: 720px;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+
+      main.workspace {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(320px, 1fr) minmax(340px, 1.15fr);
+        gap: 2rem;
+      }
+
+      .panel {
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 18px;
+        padding: 1.75rem;
+        box-shadow: var(--panel-shadow);
+        backdrop-filter: blur(18px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .panel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(120deg, rgba(56, 189, 248, 0.18), transparent 45%);
+        opacity: 0.35;
+      }
+
+      .panel > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .panel h2 {
+        margin: 0 0 0.35rem;
+        font-size: 1.35rem;
+        font-weight: 600;
+      }
+
+      .panel p.helper {
+        margin: 0 0 1.5rem;
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+      }
+
+      .ide-chrome {
+        display: flex;
+        gap: 0.4rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .ide-chrome span {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.4);
+      }
+
+      .ide-chrome span:nth-child(1) {
+        background: #f87171;
+      }
+
+      .ide-chrome span:nth-child(2) {
+        background: #facc15;
+      }
+
+      .ide-chrome span:nth-child(3) {
+        background: #34d399;
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+
+      .input-group label {
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      .input-group small {
+        color: var(--text-secondary);
+      }
+
+      .file-field {
+        position: relative;
+        border: 1px dashed rgba(148, 163, 184, 0.35);
+        background: rgba(15, 23, 42, 0.55);
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+
+      .file-field:hover {
+        border-color: rgba(56, 189, 248, 0.6);
+        background: rgba(15, 23, 42, 0.72);
+      }
+
+      .file-field input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .file-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .file-meta strong {
+        font-size: 0.95rem;
+      }
+
+      .file-name {
+        font-family: "Fira Mono", "SFMono-Regular", "JetBrains Mono", monospace;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 240px;
+      }
+
+      .file-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem 0.75rem;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.82rem;
+        letter-spacing: 0.02em;
+        font-weight: 600;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 260px;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: rgba(15, 23, 42, 0.55);
+        color: var(--text-primary);
+        padding: 1rem 1.25rem;
+        font-family: "Fira Code", "JetBrains Mono", "SFMono-Regular", monospace;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        resize: vertical;
+        box-shadow: inset 0 0 0 1px transparent;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: rgba(56, 189, 248, 0.75);
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        background: rgba(15, 23, 42, 0.85);
+      }
+
+      textarea::placeholder {
+        color: rgba(148, 163, 184, 0.45);
+      }
+
+      .helper-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: none;
+        cursor: pointer;
+        border-radius: 999px;
+        padding: 0.65rem 1.5rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      }
+
+      button.primary {
+        background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+        color: #0b1120;
+        box-shadow: 0 12px 25px rgba(14, 165, 233, 0.35);
+      }
+
+      button.primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 30px rgba(14, 165, 233, 0.4);
+      }
+
+      button.secondary {
+        background: rgba(148, 163, 184, 0.15);
+        color: var(--text-primary);
+        box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.35);
+      }
+
+      button.secondary:hover {
+        background: rgba(148, 163, 184, 0.25);
+      }
+
+      ul.errors {
+        margin: 0 0 1.25rem;
+        padding: 1rem 1.25rem;
+        border-radius: 14px;
+        list-style: none;
+        background: rgba(248, 113, 113, 0.1);
+        border: 1px solid rgba(248, 113, 113, 0.3);
+        color: #fecaca;
+      }
+
+      ul.errors li + li {
+        margin-top: 0.45rem;
+      }
+
+      .hints {
+        display: grid;
+        gap: 0.75rem;
+        padding: 1rem 1.1rem;
+        border-radius: 14px;
+        background: rgba(56, 189, 248, 0.08);
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+      }
+
+      .hints strong {
+        color: var(--text-primary);
+      }
+
+      .output-panel header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.1rem;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.5rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        background: rgba(148, 163, 184, 0.25);
+        color: var(--text-primary);
+      }
+
+      .status-pill.success {
+        background: rgba(74, 222, 128, 0.16);
+        color: var(--success);
+      }
+
+      .status-pill.error {
+        background: rgba(248, 113, 113, 0.18);
+        color: var(--error);
+      }
+
+      .status-pill span {
+        font-weight: 700;
+      }
+
+      .output-panel .meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+
+      .output-panel .meta small {
+        color: var(--text-secondary);
+      }
+
+      .tab-bar {
+        display: inline-flex;
+        gap: 0.5rem;
+        padding: 0.4rem;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        margin-bottom: 1rem;
+      }
+
+      .tab-button {
+        background: transparent;
+        color: var(--text-secondary);
+        padding: 0.45rem 0.9rem;
+        border-radius: 9px;
+        font-size: 0.85rem;
+        transition: background 0.18s ease, color 0.18s ease;
+      }
+
+      .tab-button.active {
+        background: rgba(56, 189, 248, 0.16);
+        color: var(--accent);
+      }
+
+      .tab-button:hover {
+        color: var(--accent);
+      }
+
+      .tab-content {
+        display: none;
+        margin: 0;
+        border-radius: 14px;
+        padding: 1.2rem 1.4rem;
+        background: var(--code-bg);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.8);
+        color: rgba(226, 232, 240, 0.95);
+        font-family: "Fira Code", "JetBrains Mono", "SFMono-Regular", monospace;
+        font-size: 0.85rem;
+        white-space: pre;
+        overflow-x: auto;
+        max-height: 380px;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .empty-state {
+        padding: 1.25rem 1.4rem;
+        border-radius: 14px;
+        background: rgba(148, 163, 184, 0.12);
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        line-height: 1.55;
+      }
+
+      footer.footnote {
+        max-width: 1200px;
+        margin: 2.5rem auto 0;
+        color: rgba(148, 163, 184, 0.7);
+        font-size: 0.85rem;
+        text-align: center;
+      }
+
+      @media (max-width: 1080px) {
+        main.workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .tab-content {
+          max-height: 460px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 0 1.1rem 2.5rem;
+        }
+
+        header.top-bar {
+          padding: 2.5rem 0 1.5rem;
+        }
+
+        .panel {
+          padding: 1.4rem;
+        }
+
+        .helper-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .file-field {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .file-name {
+          max-width: 100%;
+        }
+      }
     </style>
   </head>
   <body>
-    <main>
-      <h1>Suricata Rule Runner</h1>
-      <p>Upload a PCAP capture and provide a Suricata rule to test it locally. The rule runs with <code>suricata</code> against the uploaded capture and displays the resulting logs.</p>
+    <header class="top-bar">
+      <div class="brand"><span class="logo-dot">S</span>Suricata Workbench</div>
+      <p>
+        Experiment with Suricata detections in an immersive workspace. Upload packet captures, iterate on inline rules, and
+        inspect Suricata output in a developer-friendly console without leaving your browser.
+      </p>
+    </header>
 
-      {% if errors %}
-        <ul class="errors">
-          {% for error in errors %}
-            <li>{{ error }}</li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-
-      <form method="post" enctype="multipart/form-data">
-        <section>
-          <label for="pcap_file">PCAP file</label>
-          <input id="pcap_file" name="pcap_file" type="file" accept=".pcap,.pcapng" />
-        </section>
-        <section>
-          <label for="rule_text">Suricata rule</label>
-          <textarea id="rule_text" name="rule_text" placeholder="alert tcp any any -> any any (msg:\"Example rule\"; sid:1; rev:1;)">{{ rule_text }}</textarea>
-        </section>
-        <button type="submit">Run rule</button>
-      </form>
-
-      {% if results %}
-        <div class="result-block">
-          <h2>Suricata results</h2>
-          <p>Return code: {{ results.returncode }}</p>
-
-          {% if results.stdout %}
-            <h3>STDOUT</h3>
-            <pre>{{ results.stdout }}</pre>
-          {% endif %}
-
-          {% if results.stderr %}
-            <h3>STDERR</h3>
-            <pre>{{ results.stderr }}</pre>
-          {% endif %}
-
-          {% if results.fast_log %}
-            <h3>fast.log</h3>
-            <pre>{{ results.fast_log }}</pre>
-          {% endif %}
-
-          {% if results.eve_json %}
-            <h3>eve.json</h3>
-            <pre>{{ results.eve_json }}</pre>
-          {% endif %}
-
-          {% if not results.fast_log and not results.eve_json and not results.stdout and not results.stderr %}
-            <p>No output files were produced by Suricata for this run.</p>
-          {% endif %}
+    <main class="workspace">
+      <section class="panel">
+        <div class="ide-chrome" aria-hidden="true">
+          <span></span><span></span><span></span>
         </div>
-      {% endif %}
+        <h2>Build your detection</h2>
+        <p class="helper">Configure a PCAP input and craft a Suricata rule to evaluate against it.</p>
+
+        {% if errors %}
+          <ul class="errors">
+            {% for error in errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+          <div class="input-group">
+            <label for="pcap_file">Capture file</label>
+            <small>Supports <code>.pcap</code> or <code>.pcapng</code> uploads up to your server limits.</small>
+            <div class="file-field">
+              <input id="pcap_file" name="pcap_file" type="file" accept=".pcap,.pcapng" />
+              <div class="file-meta">
+                <strong>Drop or select a capture</strong>
+                <span class="file-name" data-file-name>No file chosen</span>
+              </div>
+              <span class="file-badge">Upload</span>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="rule_text">Suricata rule editor</label>
+            <small>Write inline rules exactly as they appear in <code>.rules</code> files. Multi-rule stacks are supported.</small>
+            <textarea
+              id="rule_text"
+              name="rule_text"
+              placeholder="alert tcp any any -> any any (msg:&quot;Example rule&quot;; sid:1; rev:1;);"
+              spellcheck="false"
+              data-rule-editor
+            >{{ rule_text }}</textarea>
+            <div class="helper-actions">
+              <button type="button" class="secondary" data-load-example>Load example rule</button>
+              <button type="button" class="secondary" data-clear-editor>Clear editor</button>
+            </div>
+          </div>
+
+          <div class="helper-actions">
+            <button type="submit" class="primary">Run Suricata</button>
+            <button type="reset" class="secondary" data-reset-workspace>Reset form</button>
+          </div>
+        </form>
+
+        <div class="hints">
+          <div>
+            <strong>Quick tips</strong>
+          </div>
+          <div>• Combine multiple rules to test layered detections in one execution.</div>
+          <div>• Suricata output is written with <code>-l</code> to a temporary workspace and streamed back below.</div>
+          <div>• Need inspiration? Load the sample rule and tweak the ports, IPs, or metadata.</div>
+        </div>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="ide-chrome" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <header>
+          <div class="meta">
+            <h2>Execution console</h2>
+            <small>
+              {% if results %}
+                {{ results.pcap_filename }} • Exit code {{ results.returncode }}
+              {% else %}
+                Waiting for a run...
+              {% endif %}
+            </small>
+          </div>
+          {% if results %}
+            <span class="status-pill {{ results.status }}">{{ results.status_text }}</span>
+          {% else %}
+            <span class="status-pill">Idle</span>
+          {% endif %}
+        </header>
+
+        {% if results %}
+          {% if results.logs %}
+            <div class="tab-bar" role="tablist">
+              {% for identifier, label, _ in results.logs %}
+                <button
+                  type="button"
+                  class="tab-button{% if loop.first %} active{% endif %}"
+                  role="tab"
+                  data-tab-target="{{ identifier }}"
+                  aria-selected="{{ 'true' if loop.first else 'false' }}"
+                >
+                  {{ label }}
+                </button>
+              {% endfor %}
+            </div>
+            {% for identifier, label, content in results.logs %}
+              <pre
+                class="tab-content{% if loop.first %} active{% endif %}"
+                data-tab-panel="{{ identifier }}"
+                role="tabpanel"
+                aria-label="{{ label }}"
+              >{{ content }}</pre>
+            {% endfor %}
+          {% elif results.has_output %}
+            <div class="empty-state">Output files were generated but could not be displayed (binary content).</div>
+          {% else %}
+            <div class="empty-state">
+              Suricata completed without producing console or log output. Try broadening your rule match criteria or verifying the
+              capture contents.
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="empty-state">
+            Run Suricata to view stdout, stderr, and generated log files in this interactive console. Tab controls will appear once
+            output is available.
+          </div>
+        {% endif %}
+      </section>
     </main>
+
+    <footer class="footnote">Runs Suricata with <code>-S inline.rules</code> and <code>-r &lt;upload&gt;</code> inside an isolated temporary workspace.</footer>
+
+    <script>
+      (function () {
+        const fileInput = document.querySelector('#pcap_file');
+        const fileNameTarget = document.querySelector('[data-file-name]');
+        const editor = document.querySelector('[data-rule-editor]');
+        const exampleButton = document.querySelector('[data-load-example]');
+        const clearButton = document.querySelector('[data-clear-editor]');
+        const resetButton = document.querySelector('[data-reset-workspace]');
+        const defaultFileLabel = 'No file chosen';
+        const exampleRule =
+          'alert tcp any any -> any 80 (msg:"HTTP flow detected"; flow:to_server,established; content:"HTTP"; offset:0; depth:4; classtype:protocol-command-decode; sid:1000001; rev:1;)';
+
+        if (fileInput && fileNameTarget) {
+          fileInput.addEventListener('change', () => {
+            const name = fileInput.files?.[0]?.name;
+            fileNameTarget.textContent = name || defaultFileLabel;
+          });
+        }
+
+        if (exampleButton && editor) {
+          exampleButton.addEventListener('click', () => {
+            if (!editor.value.trim()) {
+              editor.value = exampleRule;
+            } else if (!editor.value.includes('sid:1000001')) {
+              editor.value = `${editor.value.trim()}\n${exampleRule}`;
+            }
+            editor.focus();
+          });
+        }
+
+        if (clearButton && editor) {
+          clearButton.addEventListener('click', () => {
+            editor.value = '';
+            editor.focus();
+          });
+        }
+
+        if (resetButton && fileNameTarget) {
+          resetButton.addEventListener('click', () => {
+            fileNameTarget.textContent = defaultFileLabel;
+            editor?.focus();
+          });
+        }
+
+        const tabs = document.querySelectorAll('.tab-button');
+        const panels = document.querySelectorAll('.tab-content');
+
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const target = tab.getAttribute('data-tab-target');
+            tabs.forEach((btn) => {
+              btn.classList.toggle('active', btn === tab);
+              btn.setAttribute('aria-selected', btn === tab ? 'true' : 'false');
+            });
+            panels.forEach((panel) => {
+              panel.classList.toggle('active', panel.getAttribute('data-tab-panel') === target);
+            });
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

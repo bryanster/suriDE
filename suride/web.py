@@ -19,7 +19,9 @@ def create_app() -> Flask:
     def index() -> str:
         errors: list[str] = []
         results: dict[str, Any] | None = None
-        rule_text = request.form.get("rule_text", "") if request.method == "POST" else ""
+        rule_text = (
+            request.form.get("rule_text", "") if request.method == "POST" else ""
+        )
 
         if request.method == "POST":
             pcap_file = request.files.get("pcap_file")
@@ -32,7 +34,9 @@ def create_app() -> Flask:
             if not errors:
                 with TemporaryDirectory(prefix="suride-") as tmpdir:
                     tmpdir_path = Path(tmpdir)
-                    pcap_filename = secure_filename(pcap_file.filename) or "capture.pcap"
+                    pcap_filename = (
+                        secure_filename(pcap_file.filename) or "capture.pcap"
+                    )
                     pcap_path = tmpdir_path / pcap_filename
                     pcap_file.save(pcap_path)
 
@@ -62,12 +66,37 @@ def create_app() -> Flask:
                             "Suricata executable not found. Install Suricata and make sure it is available on PATH."
                         )
                     else:
+                        stdout = process.stdout.strip()
+                        stderr = process.stderr.strip()
+                        fast_log = _read_optional_text(output_dir / "fast.log")
+                        eve_json = _read_optional_text(output_dir / "eve.json")
+
+                        log_streams: list[tuple[str, str, str]] = [
+                            ("stdout", "STDOUT", stdout),
+                            ("stderr", "STDERR", stderr),
+                            ("fast", "fast.log", fast_log),
+                            ("eve", "eve.json", eve_json),
+                        ]
+
+                        filtered_logs = [
+                            (identifier, label, content)
+                            for identifier, label, content in log_streams
+                            if content
+                        ]
+
                         results = {
                             "returncode": process.returncode,
-                            "stdout": process.stdout.strip(),
-                            "stderr": process.stderr.strip(),
-                            "fast_log": _read_optional_text(output_dir / "fast.log"),
-                            "eve_json": _read_optional_text(output_dir / "eve.json"),
+                            "stdout": stdout,
+                            "stderr": stderr,
+                            "fast_log": fast_log,
+                            "eve_json": eve_json,
+                            "logs": filtered_logs,
+                            "has_output": any(content for _, _, content in log_streams),
+                            "status": "success" if process.returncode == 0 else "error",
+                            "status_text": "Completed without errors"
+                            if process.returncode == 0
+                            else "Exited with issues",
+                            "pcap_filename": pcap_filename,
                         }
 
         return render_template(
