@@ -130,31 +130,6 @@
         font-size: 0.9rem;
       }
 
-      .ide-chrome {
-        display: flex;
-        gap: 0.35rem;
-        margin-bottom: 0.9rem;
-      }
-
-      .ide-chrome span {
-        width: 12px;
-        height: 12px;
-        border-radius: 999px;
-        background: rgba(148, 163, 184, 0.4);
-      }
-
-      .ide-chrome span:nth-child(1) {
-        background: #f87171;
-      }
-
-      .ide-chrome span:nth-child(2) {
-        background: #facc15;
-      }
-
-      .ide-chrome span:nth-child(3) {
-        background: #34d399;
-      }
-
       .workspace-grid {
         display: contents;
       }
@@ -684,9 +659,6 @@
     <main class="workspace">
       <form method="post" enctype="multipart/form-data" class="workspace-grid">
         <section class="panel capture-panel">
-          <div class="ide-chrome" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
           <div class="pane-header">
             <h2>Capture workspace</h2>
             <p class="helper">Stage the PCAP you want to inspect and review helpful references.</p>
@@ -771,9 +743,6 @@
         </section>
 
         <section class="panel editor-panel">
-          <div class="ide-chrome" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
           <div class="pane-header">
             <h2>Rule editor</h2>
             <p class="helper">Craft Suricata rules just like you would inside inline rule files.</p>
@@ -812,9 +781,6 @@
         </section>
 
         <section class="panel output-panel">
-          <div class="ide-chrome" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
           <header>
             <div class="meta">
               <h2>Execution console</h2>
