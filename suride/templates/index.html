@@ -31,20 +31,20 @@
       body {
         margin: 0;
         min-height: 100vh;
+        display: flex;
+        flex-direction: column;
         background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 55%),
           radial-gradient(circle at 20% 20%, rgba(129, 140, 248, 0.22), transparent 35%),
           linear-gradient(180deg, #0f172a, #0b1120);
         color: var(--text-primary);
-        padding: 0 1.5rem 3rem;
       }
 
       header.top-bar {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 3.5rem 0 2rem;
+        padding: 2.75rem 3rem 1.75rem;
         display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
       }
 
       .brand {
@@ -71,17 +71,24 @@
 
       header.top-bar p {
         margin: 0;
-        max-width: 720px;
+        max-width: 640px;
         line-height: 1.6;
         color: var(--text-secondary);
       }
 
       main.workspace {
-        max-width: 1200px;
-        margin: 0 auto;
+        flex: 1;
+        width: 100%;
+        padding: 0 3rem 2.5rem;
         display: grid;
-        grid-template-columns: minmax(320px, 1fr) minmax(340px, 1.15fr);
-        gap: 2rem;
+        grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+        grid-template-rows: minmax(320px, 1fr) minmax(260px, 0.9fr);
+        grid-template-areas:
+          "sidebar editor"
+          "sidebar console";
+        gap: 1.75rem;
+        align-items: stretch;
+        justify-content: center;
       }
 
       .panel {
@@ -93,6 +100,8 @@
         backdrop-filter: blur(18px);
         position: relative;
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
       }
 
       .panel::after {
@@ -146,10 +155,22 @@
         background: #34d399;
       }
 
-      form {
-        display: flex;
-        flex-direction: column;
+      .workspace-grid {
+        display: contents;
+      }
+
+      .capture-panel {
+        grid-area: sidebar;
         gap: 1.5rem;
+      }
+
+      .editor-panel {
+        grid-area: editor;
+        gap: 1.5rem;
+      }
+
+      .output-panel {
+        grid-area: console;
       }
 
       .input-group {
@@ -165,6 +186,42 @@
 
       .input-group small {
         color: var(--text-secondary);
+      }
+
+      .pane-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .pane-header h2 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 600;
+      }
+
+      .pane-header .helper {
+        margin: 0;
+      }
+
+      .command-bar {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: auto;
+      }
+
+      .input-stack,
+      .editor-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .helper-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
       }
 
       .file-field {
@@ -227,7 +284,8 @@
 
       textarea {
         width: 100%;
-        min-height: 260px;
+        min-height: 320px;
+        flex: 1;
         border-radius: 14px;
         border: 1px solid rgba(148, 163, 184, 0.35);
         background: rgba(15, 23, 42, 0.55);
@@ -250,12 +308,6 @@
 
       textarea::placeholder {
         color: rgba(148, 163, 184, 0.45);
-      }
-
-      .helper-actions {
-        display: flex;
-        gap: 0.75rem;
-        flex-wrap: wrap;
       }
 
       button {
@@ -324,6 +376,14 @@
         justify-content: space-between;
         gap: 1rem;
         margin-bottom: 1.1rem;
+      }
+
+      .output-panel .tab-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        flex: 1;
+        min-height: 0;
       }
 
       .status-pill {
@@ -404,7 +464,7 @@
         font-size: 0.85rem;
         white-space: pre;
         overflow-x: auto;
-        max-height: 380px;
+        max-height: none;
       }
 
       .tab-content.active {
@@ -421,39 +481,57 @@
       }
 
       footer.footnote {
-        max-width: 1200px;
-        margin: 2.5rem auto 0;
+        padding: 0 3rem 2.75rem;
         color: rgba(148, 163, 184, 0.7);
         font-size: 0.85rem;
         text-align: center;
       }
 
-      @media (max-width: 1080px) {
+      @media (max-width: 1280px) {
         main.workspace {
-          grid-template-columns: 1fr;
+          padding: 0 2.25rem 2.5rem;
+        }
+      }
+
+      @media (max-width: 1080px) {
+        header.top-bar {
+          flex-direction: column;
+          align-items: flex-start;
+          padding: 2.5rem 2rem 1.5rem;
         }
 
-        .tab-content {
-          max-height: 460px;
+        main.workspace {
+          padding: 0 2rem 2.25rem;
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas:
+            "sidebar"
+            "editor"
+            "console";
+          grid-template-rows: auto;
+        }
+
+        .capture-panel,
+        .editor-panel,
+        .output-panel {
+          min-height: unset;
         }
       }
 
       @media (max-width: 640px) {
-        body {
-          padding: 0 1.1rem 2.5rem;
+        header.top-bar {
+          padding: 2.25rem 1.25rem 1.25rem;
         }
 
-        header.top-bar {
-          padding: 2.5rem 0 1.5rem;
+        main.workspace {
+          padding: 0 1.25rem 2rem;
         }
 
         .panel {
           padding: 1.4rem;
         }
 
-        .helper-actions {
+        .command-bar {
           flex-direction: column;
-          align-items: stretch;
         }
 
         .file-field {
@@ -477,127 +555,144 @@
     </header>
 
     <main class="workspace">
-      <section class="panel">
-        <div class="ide-chrome" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-        <h2>Build your detection</h2>
-        <p class="helper">Configure a PCAP input and craft a Suricata rule to evaluate against it.</p>
-
-        {% if errors %}
-          <ul class="errors">
-            {% for error in errors %}
-              <li>{{ error }}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-
-        <form method="post" enctype="multipart/form-data">
-          <div class="input-group">
-            <label for="pcap_file">Capture file</label>
-            <small>Supports <code>.pcap</code> or <code>.pcapng</code> uploads up to your server limits.</small>
-            <div class="file-field">
-              <input id="pcap_file" name="pcap_file" type="file" accept=".pcap,.pcapng" />
-              <div class="file-meta">
-                <strong>Drop or select a capture</strong>
-                <span class="file-name" data-file-name>No file chosen</span>
+      <form method="post" enctype="multipart/form-data" class="workspace-grid">
+        <section class="panel capture-panel">
+          <div class="ide-chrome" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="pane-header">
+            <h2>Capture workspace</h2>
+            <p class="helper">Stage the PCAP you want to inspect and review helpful references.</p>
+          </div>
+          <div class="input-stack">
+            <div class="input-group">
+              <label for="pcap_file">Capture file</label>
+              <small>Supports <code>.pcap</code> or <code>.pcapng</code> uploads up to your server limits.</small>
+              <div class="file-field">
+                <input id="pcap_file" name="pcap_file" type="file" accept=".pcap,.pcapng" />
+                <div class="file-meta">
+                  <strong>Drop or select a capture</strong>
+                  <span class="file-name" data-file-name>No file chosen</span>
+                </div>
+                <span class="file-badge">Upload</span>
               </div>
-              <span class="file-badge">Upload</span>
+            </div>
+
+            <div class="hints">
+              <div>
+                <strong>Quick tips</strong>
+              </div>
+              <div>• Combine multiple rules to test layered detections in one execution.</div>
+              <div>• Suricata output is written with <code>-l</code> to a temporary workspace and streamed back below.</div>
+              <div>• Need inspiration? Load the sample rule and tweak the ports, IPs, or metadata.</div>
             </div>
           </div>
+        </section>
 
-          <div class="input-group">
-            <label for="rule_text">Suricata rule editor</label>
-            <small>Write inline rules exactly as they appear in <code>.rules</code> files. Multi-rule stacks are supported.</small>
-            <textarea
-              id="rule_text"
-              name="rule_text"
-              placeholder="alert tcp any any -> any any (msg:&quot;Example rule&quot;; sid:1; rev:1;);"
-              spellcheck="false"
-              data-rule-editor
-            >{{ rule_text }}</textarea>
-            <div class="helper-actions">
-              <button type="button" class="secondary" data-load-example>Load example rule</button>
-              <button type="button" class="secondary" data-clear-editor>Clear editor</button>
-            </div>
+        <section class="panel editor-panel">
+          <div class="ide-chrome" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="pane-header">
+            <h2>Rule editor</h2>
+            <p class="helper">Craft Suricata rules just like you would inside inline rule files.</p>
           </div>
 
-          <div class="helper-actions">
-            <button type="submit" class="primary">Run Suricata</button>
-            <button type="reset" class="secondary" data-reset-workspace>Reset form</button>
-          </div>
-        </form>
-
-        <div class="hints">
-          <div>
-            <strong>Quick tips</strong>
-          </div>
-          <div>• Combine multiple rules to test layered detections in one execution.</div>
-          <div>• Suricata output is written with <code>-l</code> to a temporary workspace and streamed back below.</div>
-          <div>• Need inspiration? Load the sample rule and tweak the ports, IPs, or metadata.</div>
-        </div>
-      </section>
-
-      <section class="panel output-panel">
-        <div class="ide-chrome" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-        <header>
-          <div class="meta">
-            <h2>Execution console</h2>
-            <small>
-              {% if results %}
-                {{ results.pcap_filename }} • Exit code {{ results.returncode }}
-              {% else %}
-                Waiting for a run...
-              {% endif %}
-            </small>
-          </div>
-          {% if results %}
-            <span class="status-pill {{ results.status }}">{{ results.status_text }}</span>
-          {% else %}
-            <span class="status-pill">Idle</span>
-          {% endif %}
-        </header>
-
-        {% if results %}
-          {% if results.logs %}
-            <div class="tab-bar" role="tablist">
-              {% for identifier, label, _ in results.logs %}
-                <button
-                  type="button"
-                  class="tab-button{% if loop.first %} active{% endif %}"
-                  role="tab"
-                  data-tab-target="{{ identifier }}"
-                  aria-selected="{{ 'true' if loop.first else 'false' }}"
-                >
-                  {{ label }}
-                </button>
+          {% if errors %}
+            <ul class="errors">
+              {% for error in errors %}
+                <li>{{ error }}</li>
               {% endfor %}
-            </div>
-            {% for identifier, label, content in results.logs %}
-              <pre
-                class="tab-content{% if loop.first %} active{% endif %}"
-                data-tab-panel="{{ identifier }}"
-                role="tabpanel"
-                aria-label="{{ label }}"
-              >{{ content }}</pre>
-            {% endfor %}
-          {% elif results.has_output %}
-            <div class="empty-state">Output files were generated but could not be displayed (binary content).</div>
-          {% else %}
-            <div class="empty-state">
-              Suricata completed without producing console or log output. Try broadening your rule match criteria or verifying the
-              capture contents.
-            </div>
+            </ul>
           {% endif %}
-        {% else %}
-          <div class="empty-state">
-            Run Suricata to view stdout, stderr, and generated log files in this interactive console. Tab controls will appear once
-            output is available.
+
+          <div class="editor-stack">
+            <div class="input-group">
+              <label for="rule_text">Suricata rule editor</label>
+              <small>Multi-rule stacks are supported and will execute in order.</small>
+              <textarea
+                id="rule_text"
+                name="rule_text"
+                placeholder="alert tcp any any -> any any (msg:&quot;Example rule&quot;; sid:1; rev:1;);"
+                spellcheck="false"
+                data-rule-editor
+              >{{ rule_text }}</textarea>
+              <div class="helper-actions">
+                <button type="button" class="secondary" data-load-example>Load example rule</button>
+                <button type="button" class="secondary" data-clear-editor>Clear editor</button>
+              </div>
+            </div>
           </div>
-        {% endif %}
-      </section>
+
+          <div class="command-bar">
+            <button type="submit" class="primary">Run Suricata</button>
+            <button type="reset" class="secondary" data-reset-workspace>Reset workspace</button>
+          </div>
+        </section>
+
+        <section class="panel output-panel">
+          <div class="ide-chrome" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <header>
+            <div class="meta">
+              <h2>Execution console</h2>
+              <small>
+                {% if results %}
+                  {{ results.pcap_filename }} • Exit code {{ results.returncode }}
+                {% else %}
+                  Waiting for a run...
+                {% endif %}
+              </small>
+            </div>
+            {% if results %}
+              <span class="status-pill {{ results.status }}">{{ results.status_text }}</span>
+            {% else %}
+              <span class="status-pill">Idle</span>
+            {% endif %}
+          </header>
+
+          <div class="tab-wrapper">
+            {% if results %}
+              {% if results.logs %}
+                <div class="tab-bar" role="tablist">
+                  {% for identifier, label, _ in results.logs %}
+                    <button
+                      type="button"
+                      class="tab-button{% if loop.first %} active{% endif %}"
+                      role="tab"
+                      data-tab-target="{{ identifier }}"
+                      aria-selected="{{ 'true' if loop.first else 'false' }}"
+                    >
+                      {{ label }}
+                    </button>
+                  {% endfor %}
+                </div>
+                {% for identifier, label, content in results.logs %}
+                  <pre
+                    class="tab-content{% if loop.first %} active{% endif %}"
+                    data-tab-panel="{{ identifier }}"
+                    role="tabpanel"
+                    aria-label="{{ label }}"
+                  >{{ content }}</pre>
+                {% endfor %}
+              {% elif results.has_output %}
+                <div class="empty-state">Output files were generated but could not be displayed (binary content).</div>
+              {% else %}
+                <div class="empty-state">
+                  Suricata completed without producing console or log output. Try broadening your rule match criteria or verifying
+                  the capture contents.
+                </div>
+              {% endif %}
+            {% else %}
+              <div class="empty-state">
+                Run Suricata to view stdout, stderr, and generated log files in this interactive console. Tab controls will appear
+                once output is available.
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      </form>
     </main>
 
     <footer class="footnote">Runs Suricata with <code>-S inline.rules</code> and <code>-r &lt;upload&gt;</code> inside an isolated temporary workspace.</footer>
