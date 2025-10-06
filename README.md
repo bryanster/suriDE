@@ -25,7 +25,7 @@ Set `FLASK_DEBUG=1` to enable the development reloader, and use `FLASK_RUN_HOST`
 
 ## Docker
 
-Build the image and start the container (publishing port 5000 by default):
+Build the production image and start the container (publishing port 5000 by default). The image installs Suricata and serves the application with Gunicorn for improved performance in production environments:
 
 ```bash
 docker build -t suride .
