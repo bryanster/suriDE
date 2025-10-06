@@ -1,5 +1,7 @@
 # suride
 
+⚠️ Vibecode warning ⚠️
+
 A minimal Flask web application that lets you upload a PCAP capture and execute a custom Suricata rule against it. The Suricata output and generated logs are displayed in the browser for quick inspection.
 
 ## Prerequisites
