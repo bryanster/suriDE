@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Suricata Rule Runner</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f5f5; }
+      main { max-width: 960px; margin: 0 auto; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); }
+      h1 { margin-top: 0; }
+      form section { margin-bottom: 1.5rem; }
+      textarea { width: 100%; min-height: 200px; font-family: monospace; }
+      input[type="file"] { display: block; margin-top: 0.5rem; }
+      .errors { color: #b00020; margin-bottom: 1rem; }
+      .errors li { margin-bottom: 0.25rem; }
+      .result-block { margin-top: 2rem; }
+      pre { background: #272822; color: #f8f8f2; padding: 1rem; overflow-x: auto; border-radius: 4px; }
+      button { padding: 0.6rem 1.2rem; font-size: 1rem; }
+      label { font-weight: 600; display: block; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Suricata Rule Runner</h1>
+      <p>Upload a PCAP capture and provide a Suricata rule to test it locally. The rule runs with <code>suricata</code> against the uploaded capture and displays the resulting logs.</p>
+
+      {% if errors %}
+        <ul class="errors">
+          {% for error in errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        <section>
+          <label for="pcap_file">PCAP file</label>
+          <input id="pcap_file" name="pcap_file" type="file" accept=".pcap,.pcapng" />
+        </section>
+        <section>
+          <label for="rule_text">Suricata rule</label>
+          <textarea id="rule_text" name="rule_text" placeholder="alert tcp any any -> any any (msg:\"Example rule\"; sid:1; rev:1;)">{{ rule_text }}</textarea>
+        </section>
+        <button type="submit">Run rule</button>
+      </form>
+
+      {% if results %}
+        <div class="result-block">
+          <h2>Suricata results</h2>
+          <p>Return code: {{ results.returncode }}</p>
+
+          {% if results.stdout %}
+            <h3>STDOUT</h3>
+            <pre>{{ results.stdout }}</pre>
+          {% endif %}
+
+          {% if results.stderr %}
+            <h3>STDERR</h3>
+            <pre>{{ results.stderr }}</pre>
+          {% endif %}
+
+          {% if results.fast_log %}
+            <h3>fast.log</h3>
+            <pre>{{ results.fast_log }}</pre>
+          {% endif %}
+
+          {% if results.eve_json %}
+            <h3>eve.json</h3>
+            <pre>{{ results.eve_json }}</pre>
+          {% endif %}
+
+          {% if not results.fast_log and not results.eve_json and not results.stdout and not results.stderr %}
+            <p>No output files were produced by Suricata for this run.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </main>
+  </body>
+</html>
